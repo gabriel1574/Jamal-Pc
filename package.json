@@ -1,0 +1,31 @@
+{
+  "name": "statusflow-pc",
+  "version": "1.0.0",
+  "description": "StatusFlow PC - automatize a publicacao de imagens no Status do WhatsApp a partir do computador.",
+  "main": "src/main/main.js",
+  "author": "StatusFlow",
+  "license": "MIT",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE= && electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1"
+  },
+  "build": {
+    "appId": "com.statusflow.pc",
+    "productName": "StatusFlow",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

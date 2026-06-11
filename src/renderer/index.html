@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: sflocal:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>StatusFlow</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Cabecalho -->
+    <header class="appbar">
+      <span class="logo">▶</span>
+      <h1>StatusFlow</h1>
+      <span id="waDot" class="wa-dot off" title="WhatsApp"></span>
+    </header>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <main id="views">
+      <!-- INICIO -->
+      <section id="view-home" class="view active">
+        <p class="subtitle">Automatize a publicação de imagens no Status do WhatsApp.</p>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Resumo da automação</span>
+            <span id="autoStatusChip" class="chip">Parada</span>
+          </div>
+          <div class="info-row"><span>Próxima postagem</span><b id="nextPost">—</b></div>
+          <div class="info-row"><span>Imagens na fila</span><b id="queueTotal">0</b></div>
+          <div class="info-row"><span>Aguardando postagem</span><b id="queueWaiting">0</b></div>
+          <div class="info-row"><span>WhatsApp</span><b id="waSummary">Desconectado</b></div>
+        </div>
+
+        <div id="homeControls"></div>
+
+        <button class="btn primary big" data-action="goFolder">📂 Selecionar pasta de imagens</button>
+        <button class="btn outline big" data-action="goSchedule">📅 Criar novo agendamento</button>
+        <div class="row">
+          <button class="btn outline" data-action="goQueue">☰ Fila</button>
+          <button class="btn outline" data-action="goHistory">⟳ Histórico</button>
+        </div>
+        <button class="btn outline" data-action="goConnect">🔗 Conectar WhatsApp</button>
+        <button class="btn ghost" data-action="goPrivacy">🛡 Privacidade</button>
+      </section>
+
+      <!-- CONEXAO -->
+      <section id="view-connect" class="view">
+        <h2>Conexão com o WhatsApp</h2>
+        <div class="card center" id="connectCard">
+          <div id="qrBox" class="qr-box hidden"><img id="qrImg" alt="QR Code" /></div>
+          <p id="connectMsg" class="muted">Inicializando…</p>
+          <div id="meBox" class="hidden">
+            <p class="ok">Conectado ✓</p>
+            <p id="meName" class="muted"></p>
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button class="btn primary" data-action="waConnect">Conectar / Gerar QR</button>
+            <button class="btn outline" data-action="waLogout">Sair</button>
+          </div>
+        </div>
+        <div class="card warn">
+          <b>Como funciona</b>
+          <p class="muted">Abra o WhatsApp no celular → Aparelhos conectados → Conectar um aparelho → aponte para o QR Code acima. A sessão fica salva no seu computador.</p>
+        </div>
+        <p class="muted small">Aviso: este app usa uma biblioteca não-oficial para falar com o WhatsApp. Automatizar a conta pode violar os Termos do WhatsApp; use por sua conta e risco.</p>
+      </section>
+
+      <!-- PASTA -->
+      <section id="view-folder" class="view">
+        <h2>Selecionar imagens</h2>
+        <div class="row">
+          <button class="btn primary" data-action="pickFolder">Escolher pasta</button>
+          <select id="sortSelect" class="select">
+            <option value="name">Nome</option>
+            <option value="date">Data</option>
+            <option value="random">Aleatória</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <div class="row between">
+          <span id="folderInfo" class="muted small">Nenhuma pasta selecionada.</span>
+          <span>
+            <button class="btn ghost small" data-action="selectAll">Todas</button>
+            <button class="btn ghost small" data-action="clearSel">Limpar</button>
+          </span>
+        </div>
+        <div id="imageGrid" class="grid"></div>
+        <button id="addQueueBtn" class="btn primary big sticky hidden" data-action="addToQueue">Adicionar à fila (0)</button>
+      </section>
+
+      <!-- FILA -->
+      <section id="view-queue" class="view">
+        <h2>Fila de postagem</h2>
+        <div id="queueList" class="list"></div>
+        <div class="card">
+          <label class="switch-row"><span>Repetir a fila quando acabar</span><input type="checkbox" id="repeatToggle" /></label>
+          <label class="switch-row"><span>Não repetir imagens já postadas</span><input type="checkbox" id="skipToggle" /></label>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn outline" data-action="goFolder">Adicionar</button>
+            <button id="queueMainBtn" class="btn primary" data-action="startAuto">Iniciar</button>
+          </div>
+          <button id="cancelAutoBtn" class="btn outline hidden" data-action="cancelAuto" style="margin-top:8px;">Cancelar automação</button>
+          <button class="btn ghost" data-action="clearQueue" style="margin-top:8px;">Limpar fila</button>
+        </div>
+      </section>
+
+      <!-- AGENDAMENTO -->
+      <section id="view-schedule" class="view">
+        <h2>Agendamento</h2>
+        <div class="card">
+          <span class="card-title">Modo</span>
+          <div class="row" style="margin-top:8px;">
+            <button class="mode-card" id="modeInterval" data-mode="interval">
+              <b>Intervalo automático</b><span class="muted small">Ex.: de 2 em 2 horas</span>
+            </button>
+            <button class="mode-card" id="modeSpecific" data-mode="specific">
+              <b>Horário específico</b><span class="muted small">Defina os horários</span>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <span class="card-title">Horário inicial</span>
+          <input type="time" id="startTime" class="time-input" value="08:00" />
+        </div>
+        <div class="card" id="intervalCard">
+          <span class="card-title">Intervalo entre postagens</span>
+          <div id="intervalChips" class="chips"></div>
+          <input type="number" id="customInterval" class="num-input" placeholder="Personalizado (minutos)" min="1" />
+          <span id="intervalInfo" class="muted small"></span>
+        </div>
+        <div class="card">
+          <label class="switch-row"><span>Repetir a fila quando acabar</span><input type="checkbox" id="schedRepeat" /></label>
+          <label class="switch-row"><span>Não repetir imagens já postadas</span><input type="checkbox" id="schedSkip" /></label>
+        </div>
+        <div class="card" id="previewCard">
+          <span class="card-title">Próximos horários (prévia)</span>
+          <div id="previewList"></div>
+        </div>
+        <button class="btn primary big sticky" data-action="saveSchedule">Salvar agendamento</button>
+      </section>
+
+      <!-- HISTORICO -->
+      <section id="view-history" class="view">
+        <h2>Histórico</h2>
+        <div id="historyList" class="list"></div>
+        <button class="btn ghost" data-action="clearHistory">Limpar histórico</button>
+      </section>
+
+      <!-- PRIVACIDADE -->
+      <section id="view-privacy" class="view">
+        <h2>Privacidade</h2>
+        <div class="card"><b>Tudo no seu computador</b><p class="muted">Fila, agendamentos e histórico ficam salvos apenas localmente.</p></div>
+        <div class="card"><b>Sem servidores externos</b><p class="muted">Nenhum dado é enviado para fora. A conexão é direta com o WhatsApp.</p></div>
+        <div class="card"><b>Não lemos suas conversas</b><p class="muted">O app só publica as imagens que você escolher no seu Status.</p></div>
+      </section>
+    </main>
+
+    <!-- Navegacao inferior -->
+    <nav class="tabbar">
+      <button class="tab active" data-tab="home">🏠<span>Início</span></button>
+      <button class="tab" data-tab="queue">☰<span>Fila</span></button>
+      <button class="tab" data-tab="schedule">📅<span>Agendar</span></button>
+      <button class="tab" data-tab="history">⟳<span>Histórico</span></button>
+      <button class="tab" data-tab="connect">🔗<span>Conexão</span></button>
+    </nav>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
